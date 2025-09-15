@@ -1,0 +1,27 @@
+fastapi==0.116.1
+starlette==0.47.3
+uvicorn[standard]==0.35.0
+
+SQLAlchemy==2.0.43
+alembic==1.16.5
+
+pydantic==2.11.1
+pydantic-settings==2.10.1
+
+httpx==0.28.1
+PyJWT==2.10.1
+bcrypt==4.3.0
+python-multipart==0.0.20
+
+# Job queue / scheduler (tuỳ chọn)
+redis==6.1.0
+rq==2.6.0
+APScheduler==3.10.4
+
+# Tối ưu JSON & file async (tuỳ chọn nhưng khuyên dùng)
+orjson==3.11.3
+aiofiles==24.1.0
+
+# PostgreSQL driver (chỉ chọn 1 trong 2 dòng dưới)
+psycopg[binary]>=3.2.0,<3.3
+# psycopg2-binary==2.9.9  # fallback nếu bạn muốn giữ psycopg2
