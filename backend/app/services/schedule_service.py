@@ -5,7 +5,7 @@ from calendar import monthrange
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from app.repositories import schedule_repo
-from app.schemas.schedule import ScheduleCreateIn, ScheduleUpdateIn
+from app.schemas.schedule_schemas import ScheduleCreateIn, ScheduleUpdateIn
 
 class ScheduleService:
     async def create(self, db: Session, payload: ScheduleCreateIn):

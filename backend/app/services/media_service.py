@@ -4,8 +4,10 @@
 from typing import List, Optional
 from fastapi import UploadFile, HTTPException
 from sqlalchemy.orm import Session
+
+
 from app.repositories import media_repo
-from app.schemas.media import MediaAssetOut
+from app.schemas.media_schemas import MediaAssetOut
 
 class MediaService:
     async def upload(self, db: Session, files: List[UploadFile]):
@@ -26,3 +28,4 @@ class MediaService:
         if not obj: raise HTTPException(404, "Asset not found")
         # TODO: xóa file vật lý nếu cần
         media_repo.delete(db, obj)
+        

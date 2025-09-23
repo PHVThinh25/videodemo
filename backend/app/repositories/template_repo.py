@@ -1,9 +1,9 @@
-#Quản lý Template (caption/hashtag/watermark/frame) + Preview
+
 
 
 from sqlalchemy.orm import Session
 from typing import Optional, List
-from app.models.template import Template
+from app.models.template_models import Template
 
 def create(db: Session, **fields) -> Template:
     obj = Template(**fields); db.add(obj); db.commit(); db.refresh(obj); return obj
@@ -15,6 +15,17 @@ def list_templates(db: Session, type_filter: Optional[str] = None) -> List[Templ
 
 def get(db: Session, template_id: int) -> Template | None:
     return db.query(Template).filter(Template.id == template_id).first()
+
+def get_by_name_type(db: Session, name: str, type_: str) -> Template | None:
+    return db.query(Template).filter(Template.name == name, Template.type == type_).first()
+
+def upsert(db: Session, name: str, type_: str, defaults: dict) -> Template:
+    obj = get_by_name_type(db, name, type_)
+    if obj:
+        for k, v in defaults.items(): setattr(obj, k, v)
+        db.commit(); db.refresh(obj); return obj
+    obj = Template(name=name, type=type_, **defaults)
+    db.add(obj); db.commit(); db.refresh(obj); return obj
 
 def update(db: Session, obj: Template, data: dict) -> Template:
     for k, v in data.items(): setattr(obj, k, v)

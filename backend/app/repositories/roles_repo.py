@@ -3,7 +3,9 @@
 
 from sqlalchemy.orm import Session
 from typing import Optional, List
-from app.models.roles import Role, User, UserRole
+
+from app.models.roles_models import Role, UserRole
+from app.models.auth_models import User
 
 # Roles
 def create_role(db: Session, **fields) -> Role:

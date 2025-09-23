@@ -1,25 +1,61 @@
-#Bài đăng: CRUD, Publish ngay, Insights
 
 
+
+from typing import List, Optional
 from sqlalchemy.orm import Session
-from app.models.post import Post
+from sqlalchemy import or_
+from app.models.post_models import Post, PostTarget
 
-def get_by_id(db: Session, id_: int) -> Post | None:
-    return db.query(Post).filter(Post.id == id_).first()
+# ===== Post =====
 
-def list(db: Session, status: str | None, platform: str | None, page_id: int | None, author_id: int | None):
-    q = db.query(Post)
-    if status: q = q.filter(Post.status == status)
-    if page_id: q = q.filter(Post.facebook_page_id == page_id)
-    if author_id: q = q.filter(Post.created_by_id == author_id)
-    return q.order_by(Post.id.desc()).all()
+def post_get_by_id(db: Session, post_id: int) -> Optional[Post]:
+    return db.query(Post).filter(Post.id == post_id).first()
 
-def create(db: Session, **fields) -> Post:
-    obj = Post(**fields); db.add(obj); db.commit(); db.refresh(obj); return obj
+def post_list(
+    db: Session,
+    status: Optional[str] = None,
+    q: Optional[str] = None,
+    limit: int = 50,
+    offset: int = 0
+) -> List[Post]:
+    query = db.query(Post)
+    if status:
+        query = query.filter(Post.status == status)
+    if q:
+        like = f"%{q}%"
+        query = query.filter(or_(Post.caption.ilike(like), Post.hashtags.ilike(like)))
+    return query.order_by(Post.created_at.desc()).offset(offset).limit(limit).all()
 
-def update(db: Session, obj: Post, data: dict) -> Post:
-    for k, v in data.items(): setattr(obj, k, v)
-    db.commit(); db.refresh(obj); return obj
+def post_create(db: Session, **data) -> Post:
+    obj = Post(**data)
+    db.add(obj); db.commit(); db.refresh(obj)
+    return obj
 
-def delete(db: Session, obj: Post) -> None:
+def post_update(db: Session, obj: Post, data: dict) -> Post:
+    for k, v in data.items():
+        setattr(obj, k, v)
+    db.add(obj); db.commit(); db.refresh(obj)
+    return obj
+
+def post_delete(db: Session, obj: Post) -> None:
     db.delete(obj); db.commit()
+
+# ===== PostTarget =====
+
+def target_list_by_post(db: Session, post_id: int) -> List[PostTarget]:
+    return db.query(PostTarget).filter(PostTarget.post_id == post_id).all()
+
+def target_create(db: Session, **data) -> PostTarget:
+    obj = PostTarget(**data)
+    db.add(obj); db.commit(); db.refresh(obj)
+    return obj
+
+def target_bulk_create(db: Session, items: List[dict]) -> List[PostTarget]:
+    objs = [PostTarget(**it) for it in items]
+    db.add_all(objs); db.commit()
+    for o in objs: db.refresh(o)
+    return objs
+
+def target_delete_for_post(db: Session, post_id: int) -> None:
+    db.query(PostTarget).filter(PostTarget.post_id == post_id).delete(synchronize_session=False)
+    db.commit()

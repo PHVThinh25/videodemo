@@ -6,8 +6,8 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 import csv, io
 from app.repositories import roles_repo
-from app.schemas.roles import RoleCreateIn, RoleUpdateIn
-from app.schemas.roles import UserCreate, UserUpdate
+from app.schemas.roles_schemas import RoleCreateIn, RoleUpdateIn
+from app.schemas.roles_schemas import UserCreate, UserUpdate
 
 class RoleService:
     # Roles

@@ -1,4 +1,5 @@
-# app/main.py
+
+
 import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -21,15 +22,18 @@ API_PREFIX = os.getenv("API_PREFIX", "")  # ví dụ: "", "/api", "/api/v1"
 
 # ==== Import routers từ app/routers ====
 from app.routers import (
-    analytics,
-    auth,
-    media,
-    pages,
-    posts,
-    roles,
-    schedule,
-    template,
-    videos,
+    video_routers,
+    auth_routers,
+    media_routers,
+    roles_routers,
+    schedule_routers,
+    template_routers,
+    analytics_routers,
+    post_routers,
+    channels_routers, # Giữ lại
+    facebook_routers, # Giữ lại để đăng bài
+    instagram_routers, # Giữ lại để đăng bài
+    oauth_router, # Router OAuth mới
 )
 
 @asynccontextmanager
@@ -39,8 +43,12 @@ async def lifespan(app: FastAPI):
     # Đóng tài nguyên nếu cần
 
 tags_metadata = [
-    {"name": "auth", "description": "Đăng nhập/refresh/me"},
-    {"name": "pages", "description": "Kết nối & quản lý Facebook Page"},
+    {"name": "_internal", "description": "API nội bộ"},
+    {"name": "auth", "description": "Xác thực người dùng (Login/Refresh/Me)"},
+    {"name": "oauth", "description": "Luồng OAuth 2.0 kết nối các nền tảng"},
+    {"name": "channels", "description": "Kết nối & quản lý Facebook Page"},
+    {"name": "tiktok", "description": "Kết nối & quản lý TikTok"},
+    {"name": "youtube", "description": "Kết nối & quản lý YouTube"},
     {"name": "posts", "description": "Đăng bài/ảnh/video, insights"},
     {"name": "videos", "description": "Upload/nhập & xử lý video"},
     {"name": "media", "description": "Thư viện media"},
@@ -71,15 +79,20 @@ app.add_middleware(
 )
 
 # Mount routers (không bắt buộc prefix). Nếu muốn, đặt API_PREFIX="/api"
-app.include_router(auth.router,    prefix=API_PREFIX)
-app.include_router(pages.router,   prefix=API_PREFIX)
-app.include_router(posts.router,   prefix=API_PREFIX)
-app.include_router(videos.router,  prefix=API_PREFIX)
-app.include_router(media.router,   prefix=API_PREFIX)
-app.include_router(schedule.router,prefix=API_PREFIX)
-app.include_router(analytics.router,prefix=API_PREFIX)
-app.include_router(roles.router,   prefix=API_PREFIX)
-app.include_router(template.router,prefix=API_PREFIX)
+app.include_router(auth_routers.router,    prefix=API_PREFIX)
+app.include_router(channels_routers.router,   prefix=API_PREFIX)
+app.include_router(post_routers.router,   prefix=API_PREFIX)
+app.include_router(video_routers.router,  prefix=API_PREFIX)
+app.include_router(media_routers.router,   prefix=API_PREFIX)
+app.include_router(schedule_routers.router,prefix=API_PREFIX)
+app.include_router(analytics_routers.router,prefix=API_PREFIX)
+app.include_router(roles_routers.router,   prefix=API_PREFIX)
+app.include_router(template_routers.router,prefix=API_PREFIX)
+app.include_router(facebook_routers.router,prefix=API_PREFIX)
+app.include_router(instagram_routers.router,prefix=API_PREFIX)
+app.include_router(oauth_router.router, prefix=API_PREFIX)
+
+# Health check
 
 @app.get("/healthz", tags=["_internal"])
 async def healthz():

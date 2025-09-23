@@ -5,7 +5,7 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from app.repositories import template_repo
-from app.schemas.template import TemplateCreateIn, TemplateUpdateIn
+from app.schemas.template_schemas import TemplateCreateIn, TemplateUpdateIn
 
 class TemplateService:
     async def create(self, db: Session, payload: TemplateCreateIn):

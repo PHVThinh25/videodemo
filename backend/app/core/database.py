@@ -4,6 +4,9 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.core.settings import get_settings
+from app.models.base import Base
+import app.models
+
 
 settings = get_settings()
 engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
